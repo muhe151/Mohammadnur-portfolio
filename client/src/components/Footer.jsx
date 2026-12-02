@@ -39,7 +39,6 @@ const navGroups = [
     title: 'Connect',
     links: [
       { href: '#contact', label: 'Contact Me' },
-      { href: '/admin', label: 'Admin' }
     ]
   }
 ]

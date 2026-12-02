@@ -57,7 +57,7 @@ export default function App() {
         <ScrollProgress />
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/admin" element={<Admin />} />
+          <Route path="/studio" element={<Admin />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         <BackToTop />

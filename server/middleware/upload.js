@@ -6,12 +6,12 @@ import { fileURLToPath } from 'url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const uploadsRoot = path.join(__dirname, '..', 'uploads')
 
-;['profiles', 'cv', 'projects', 'certificates'].forEach(sub => {
+;['profiles', 'about', 'cv', 'projects', 'certificates'].forEach(sub => {
   const dir = path.join(uploadsRoot, sub)
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
 })
 
-const storage = multer.diskStorage({
+const localStorage = multer.diskStorage({
   destination: (req, file, cb) => {
     const kind = req.uploadKind || 'misc'
     const dir = path.join(uploadsRoot, kind)
@@ -29,6 +29,7 @@ const storage = multer.diskStorage({
 
 const allowed = {
   profiles: ['image/jpeg', 'image/png', 'image/webp'],
+  about: ['image/jpeg', 'image/png', 'image/webp'],
   cv: ['application/pdf'],
   projects: ['image/jpeg', 'image/png', 'image/webp'],
   certificates: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
@@ -37,16 +38,47 @@ const allowed = {
 export function makeUploader(kind) {
   return (req, res, next) => {
     req.uploadKind = kind
+    const cloudinaryConfigured = process.env.CLOUDINARY_CLOUD_NAME &&
+      process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET
     multer({
-      storage,
+      storage: cloudinaryConfigured ? multer.memoryStorage() : localStorage,
       limits: { fileSize: 8 * 1024 * 1024 },
       fileFilter: (_req, file, cb) => {
         if (allowed[kind]?.includes(file.mimetype)) cb(null, true)
         else cb(new Error(`Invalid file type for ${kind}. Allowed: ${allowed[kind].join(', ')}`))
       }
-    }).single('file')(req, res, (err) => {
+    }).single('file')(req, res, async (err) => {
       if (err) return res.status(400).json({ message: err.message })
-      next()
+      if (!req.file) return next()
+      if (!cloudinaryConfigured) {
+        req.uploadUrl = `/uploads/${kind}/${req.file.filename}`
+        return next()
+      }
+
+      try {
+        const crypto = await import('crypto')
+        const timestamp = Math.floor(Date.now() / 1000)
+        // Keep each purpose in a distinct folder so profile and project images
+        // cannot overwrite or get confused with one another.
+        const folder = `mohammednur-portfolio/${kind}`
+        const signatureBase = `folder=${folder}&timestamp=${timestamp}${process.env.CLOUDINARY_API_SECRET}`
+        const signature = crypto.createHash('sha1').update(signatureBase).digest('hex')
+        const form = new FormData()
+        form.append('file', new Blob([req.file.buffer], { type: req.file.mimetype }), req.file.originalname)
+        form.append('api_key', process.env.CLOUDINARY_API_KEY)
+        form.append('timestamp', String(timestamp))
+        form.append('folder', folder)
+        form.append('signature', signature)
+        const response = await fetch(`https://api.cloudinary.com/v1_1/${process.env.CLOUDINARY_CLOUD_NAME}/auto/upload`, {
+          method: 'POST', body: form
+        })
+        const result = await response.json()
+        if (!response.ok) return res.status(502).json({ message: result.error?.message || 'Cloudinary upload failed' })
+        req.uploadUrl = result.secure_url
+        next()
+      } catch (uploadError) {
+        next(uploadError)
+      }
     })
   }
 }

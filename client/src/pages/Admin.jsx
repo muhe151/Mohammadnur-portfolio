@@ -147,6 +147,7 @@ export default function Admin() {
       body.roles = Array.isArray(profile?.roles) ? profile.roles : []
       body.available = !!profile?.available
       body.photo = profile?.photo || ''
+      body.aboutPhoto = profile?.aboutPhoto || ''
       body.cvUrl = profile?.cvUrl || ''
       await api.put('/profile', body)
       toast(setNote, 'Profile saved')
@@ -321,7 +322,7 @@ export default function Admin() {
               <h2 className="font-display text-2xl font-bold">Profile</h2>
 
               <div className="glass rounded-2xl p-6">
-                <h3 className="mb-4 font-semibold">Profile Photo</h3>
+                <h3 className="mb-4 font-semibold">First image — Hero section</h3>
                 <FileUpload endpoint="profile" accept="image/*" label="Upload profile image"
                   preview="image" currentUrl={profile.photo}
                   onUploaded={url => setProfile({ ...profile, photo: url })} />
@@ -329,6 +330,19 @@ export default function Admin() {
                   <button onClick={() => setProfile({ ...profile, photo: '' })}
                     className="mt-2 inline-flex items-center gap-1 rounded-full border border-red-400/40 px-3 py-1 text-xs text-red-400">
                     <X size={12} /> Remove photo
+                  </button>
+                )}
+              </div>
+
+              <div className="glass rounded-2xl p-6">
+                <h3 className="mb-4 font-semibold">Second image — About section</h3>
+                <FileUpload endpoint="about-photo" accept="image/*" label="Upload About image"
+                  preview="image" currentUrl={profile.aboutPhoto}
+                  onUploaded={url => setProfile({ ...profile, aboutPhoto: url })} />
+                {profile.aboutPhoto && (
+                  <button onClick={() => setProfile({ ...profile, aboutPhoto: '' })}
+                    className="mt-2 inline-flex items-center gap-1 rounded-full border border-red-400/40 px-3 py-1 text-xs text-red-400">
+                    <X size={12} /> Remove About image
                   </button>
                 )}
               </div>

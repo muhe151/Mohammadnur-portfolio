@@ -6,6 +6,7 @@ export const fallbackData = {
   tagline: 'Turning Ideas Into Powerful Digital Solutions.',
   intro: "I'm a passionate software developer building modern web and Android applications. I love solving real-world problems with clean architecture, thoughtful UI/UX, and reliable backends.",
   photo: '',
+  aboutPhoto: '',
   cvUrl: '',
   available: true,
   location: 'Ethiopia',

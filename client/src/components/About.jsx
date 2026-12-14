@@ -9,7 +9,7 @@ export default function About() {
 
   const name = profile?.name || 'Mohammednur Jemal'
   const initials = name.split(' ').filter(Boolean).map(n => n[0]).join('') || 'MJ'
-  const photo = profile?.photo ? assetUrl(profile.photo) : ''
+  const photo = profile?.aboutPhoto ? assetUrl(profile.aboutPhoto) : ''
 
   const points = [
     { icon: Code2, title: 'Web Applications', text: 'Building responsive, modern web apps with React and Node.js.' },

@@ -6,6 +6,7 @@ const schema = new mongoose.Schema({
   tagline: String,
   intro: String,
   photo: String,
+  aboutPhoto: String,
   cvUrl: String,
   available: { type: Boolean, default: true },
   location: String,

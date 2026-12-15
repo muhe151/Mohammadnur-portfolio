@@ -7,7 +7,7 @@ export default function CustomCursor() {
   useEffect(() => {
     // Only run on desktop
     if (typeof window === 'undefined') return
-    if (!window.matchMedia('(min-width: 1024px)').matches) return
+    if (!window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches) return
 
     const dotEl = dot.current
     const ringEl = ring.current
@@ -15,6 +15,8 @@ export default function CustomCursor() {
       console.warn('[CustomCursor] refs not mounted — cursor disabled')
       return
     }
+
+    document.body.classList.add('custom-cursor-active')
 
     // Force visibility in case CSS didn't load
     Object.assign(dotEl.style, {
@@ -90,6 +92,7 @@ export default function CustomCursor() {
       window.removeEventListener('mousemove', onMove)
       document.removeEventListener('mouseover', onOver, true)
       document.removeEventListener('mouseout', onOut, true)
+      document.body.classList.remove('custom-cursor-active')
       cancelAnimationFrame(raf)
     }
   }, [])

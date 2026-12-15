@@ -24,9 +24,10 @@ body {
   transition: background-color .4s ease, color .4s ease;
 }
 
-@media (min-width: 1024px) {
-  body { cursor: none; }
-  a, button { cursor: none; }
+@media (min-width: 1024px) and (pointer: fine) {
+  body.custom-cursor-active,
+  body.custom-cursor-active a,
+  body.custom-cursor-active button { cursor: none; }
 }
 
 /* Scrollbar */
